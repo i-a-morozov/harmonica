@@ -4,6 +4,15 @@ global:
   device: cpu
   dtype: float64
 
+load:
+  count: 1024
+  destination: tango
+  source_url: tango://192.168.190.66:20002/
+  workers: 16
+  position_scale: 1.0e-9
+  local_tango_url: tango://127.0.0.1:12345/{device}#dbase=no
+  epics_prefix: BPM
+
 tbt:
   length: 1024
   offset: 0

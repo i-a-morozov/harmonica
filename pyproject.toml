@@ -11,6 +11,7 @@ requires-python = ">=3.12"
 license = { text = "MIT" }
 authors = [{ name = "Ivan Morozov" }]
 dependencies = [
+    "accelerator-toolbox",
     "botorch",
     "gpytorch",
     "joblib",
