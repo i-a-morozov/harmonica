@@ -138,16 +138,17 @@ class RDT():
             coordinates = coordinates.unsqueeze(0)
         size, _, _ = coordinates.shape
         dtype, device = coordinates.dtype, coordinates.device
-        if normal is None:
-            alpha = torch.as_tensor(alpha, dtype=dtype, device=device)
-            beta = torch.as_tensor(beta, dtype=dtype, device=device)
-            if alpha.shape == (2,):
-                alpha = alpha.expand(size, 2)
-            if beta.shape == (2,):
-                beta = beta.expand(size, 2)
-            normal = torch.stack([cs_normal(ax, bx, ay, by, dtype=dtype, device=device) for (ax, ay), (bx, by) in zip(alpha, beta)])
-        normal = torch.as_tensor(normal, dtype=dtype, device=device)
-        coordinates = torch.linalg.solve(normal, coordinates)
+        if not normalized:
+            if normal is None:
+                alpha = torch.as_tensor(alpha, dtype=dtype, device=device)
+                beta = torch.as_tensor(beta, dtype=dtype, device=device)
+                if alpha.shape == (2,):
+                    alpha = alpha.expand(size, 2)
+                if beta.shape == (2,):
+                    beta = beta.expand(size, 2)
+                normal = torch.stack([cs_normal(ax, bx, ay, by, dtype=dtype, device=device) for (ax, ay), (bx, by) in zip(alpha, beta)])
+            normal = torch.as_tensor(normal, dtype=dtype, device=device)
+            coordinates = torch.linalg.solve(normal, coordinates)
         x, px, y, py = coordinates.unbind(dim=1)
         return cls(torch.complex(x, -px), torch.complex(y, -py), **kwargs)
 
