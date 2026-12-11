@@ -279,6 +279,8 @@ class RDT():
         forbidden = {(0, 0), fundamental}
         if self.position:
             forbidden.add(tuple(-i for i in fundamental))
+        if line in forbidden and not (carrier and line == fundamental):
+            raise ValueError('RDT: DC and carrier lines do not independently determine an RDT')
         lines = set(forbidden)
         for degree in range(2, order+1):
             for index in self.indices(degree):
@@ -347,6 +349,7 @@ class RDT():
                     powers=term['powers'],
                     leading_order=True
                 )
+        raise ValueError('; '.join(dict.fromkeys(reasons)) or 'RDT: no independently observable line (detuning or multiple contributors)')
 
 
     def combination(self,
