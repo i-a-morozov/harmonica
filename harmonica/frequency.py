@@ -156,7 +156,7 @@ class Frequency():
         Estimate frequency using shifted signals.
     __repr__(self) -> str
         String representation.
-    harmonics(cls, order:int, basis:list, *, limit:float=1.0, offset:float=-0.5) -> dict
+    harmonics(cls, order:int, basis:list, *, limit:float=1.0, offset:float=-0.5, signed:bool=False) -> dict
         Generate list of harmonics up to given order for list of given basis frequencies.
     identify(cls, order:int, basis:list, frequencies:list, *, limit:float=1.0, offset:float=-0.5) -> dict
         Identify list of frequencies up to maximum order for given frequency basis.
@@ -1019,7 +1019,8 @@ class Frequency():
                   basis:list,
                   *,
                   limit:float=1.0,
-                  offset:float=-0.5) -> dict:
+                  offset:float=-0.5,
+                  signed:bool=False) -> dict:
         """
         Generate list of harmonics up to given order for list of given basis frequencies.
 
@@ -1033,6 +1034,9 @@ class Frequency():
             mod parameter
         offset: float
             mod parameter
+        signed: bool
+            retain both integer orientations and DC
+            without absolute folding use offset=0.0 for complex spectra in [0, limit)
 
         Returns
         -------
@@ -1045,12 +1049,13 @@ class Frequency():
             if sum(map(abs, combo)) > order:
                 continue
             first, *_ = combo
-            if first < 0:
+            if not signed and first < 0:
                 continue
             frequency = numpy.sum(basis*numpy.array(combo))
-            if first == 0 and frequency <= 0.0:
+            if not signed and first == 0 and frequency <= 0.0:
                 continue
-            table[combo] = abs(mod(frequency, limit, offset))
+            value = mod(frequency, limit, offset)
+            table[combo] = value if signed else abs(value)
         keys = sorted(table, key=lambda x: sum(map(abs, x)))
         return {key: table[key] for key in keys}
 

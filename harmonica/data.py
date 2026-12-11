@@ -9,7 +9,6 @@ from __future__ import annotations
 import torch
 import numpy
 import pandas
-import epics
 
 from .util import LIMIT
 from .window import Window
@@ -363,6 +362,7 @@ class Data():
         None
 
         """
+        import epics
         epics.caput(pv, data.cpu().numpy(), wait=wait)
 
 
@@ -388,6 +388,7 @@ class Data():
         PV value (torch.Tensor)
 
         """
+        import epics
         data = epics.caget(pv, count=count)
         if data is None:
             raise TypeError()(f'DATA: {pv=} is None.')
@@ -410,6 +411,7 @@ class Data():
         None
 
         """
+        import epics
         if self.pv_list is None:
             raise ValueError(f'DATA: pv_list is not defined')
 
@@ -438,6 +440,7 @@ class Data():
         None
 
         """
+        import epics
         if self.pv_list is None:
             raise ValueError(f'DATA: pv_list is not defined')
 
@@ -453,7 +456,7 @@ class Data():
         data = numpy.array(data).reshape(self.size, -1)
 
         if data.shape != (self.size, count):
-            raise ValueError(f'DATA: expected shape {(self.size, self.length)}, got {pv_data.shape}')
+            raise ValueError(f'DATA: expected shape {(self.size, self.length)}, got {data.shape}')
 
         if self.pv_rise != None and len(self.pv_list) == len(self.pv_rise):
             for i, (rise, signal) in enumerate(zip(self.pv_rise, data)):

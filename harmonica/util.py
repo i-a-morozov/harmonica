@@ -6,7 +6,6 @@ Constants & auxiliary functions.
 
 from typing import Optional
 import re
-import epics
 import numpy
 import torch
 import pandas
@@ -213,6 +212,8 @@ def record_load(name:str,
     None
 
     """
+    import epics
+
     epics.caput(f'{prefix}:{name}:TYPE', data.get('TYPE'), connection_timeout=connection_timeout)
     epics.caput(f'{prefix}:{name}:FLAG', data.get('FLAG'), connection_timeout=connection_timeout)
     epics.caput(f'{prefix}:{name}:JOIN', data.get('JOIN'), connection_timeout=connection_timeout)
